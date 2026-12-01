@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visit_Date_Not_In_Past</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+  ISNEW(),
+  ISPICKVAL(Visit_Status__c, &quot;Scheduled&quot;),
+  Visit_Date_Time__c &lt; NOW()
+)</errorConditionFormula>
+    <errorDisplayField>Visit_Date_Time__c</errorDisplayField>
+    <errorMessage>Visit date and time cannot be in the past.!!</errorMessage>
+</ValidationRule>
