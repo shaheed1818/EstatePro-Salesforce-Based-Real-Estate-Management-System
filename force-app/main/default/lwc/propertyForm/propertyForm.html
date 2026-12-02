@@ -1,0 +1,51 @@
+<template>
+    <template lwc:if={isOpen}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium" aria-modal="true">
+            <div class="slds-modal__container">
+                <lightning-record-edit-form
+                    object-api-name="Property__c"
+                    record-id={recordId}
+                    onsubmit={handleSubmit}
+                    onsuccess={handleSuccess}
+                    onerror={handleError}
+                    onload={handleLoad}>
+                    <header class="slds-modal__header">
+                        <h2 class="slds-modal__title">{title}</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template lwc:if={isSaving}>
+                            <lightning-spinner alternative-text="Saving" size="medium"></lightning-spinner>
+                        </template>
+                        <template lwc:if={errorMessage}>
+                            <p class="slds-text-color_error slds-p-bottom_small">{errorMessage}</p>
+                        </template>
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <lightning-input-field field-name="Name" required></lightning-input-field>
+                                <lightning-input-field field-name="Property_Type__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Price__c" required></lightning-input-field>
+                                <lightning-input-field field-name="City__c" required></lightning-input-field>
+                                <lightning-input-field field-name="Address__c"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                <lightning-input-field field-name="Listing_Status__c"></lightning-input-field>
+                                <lightning-input-field field-name="Area_Sq_Ft__c"></lightning-input-field>
+                                <lightning-input-field field-name="Bedrooms__c"></lightning-input-field>
+                                <lightning-input-field field-name="Owner__c"></lightning-input-field>
+                                <lightning-input-field field-name="Assigned_Agent__c"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1">
+                                <lightning-input-field field-name="Description__c"></lightning-input-field>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+                        <lightning-button type="submit" variant="brand" label="Save" disabled={isSaving}></lightning-button>
+                    </footer>
+                </lightning-record-edit-form>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

@@ -1,0 +1,57 @@
+<template>
+    <lightning-card title="Properties" icon-name="standard:account">
+        <lightning-button slot="actions" label="New Property" variant="brand" onclick={handleNew}></lightning-button>
+
+        <div class="slds-p-horizontal_medium">
+            <div class="slds-grid slds-wrap slds-gutters slds-p-bottom_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-input type="search" label="Search name or city" onchange={handleSearch}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                    <lightning-combobox label="Type" value={propertyType} options={typeOptions} onchange={handleType}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                    <lightning-combobox label="Status" value={listingStatus} options={statusOptions} onchange={handleStatus}></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                    <lightning-input type="number" label="Min price" onchange={handleMin}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-6">
+                    <lightning-input type="number" label="Max price" onchange={handleMax}></lightning-input>
+                </div>
+            </div>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            <template lwc:if={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template lwc:if={isEmpty}>
+                <p class="slds-p-around_medium slds-text-color_weak">No properties found.</p>
+            </template>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+                <template for:each={properties} for:item="p">
+                    <div key={p.Id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-p-bottom_medium">
+                        <div class="prop slds-box">
+                            <div class="slds-text-heading_small">{p.Name}</div>
+                            <div class="slds-text-color_weak">{p.City__c} · {p.Property_Type__c}</div>
+                            <div class="price">
+                                <lightning-formatted-number value={p.Price__c} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                            </div>
+                            <div>Status: <b>{p.Listing_Status__c}</b></div>
+                            <div class="slds-text-color_weak">Owner: {p.ownerName}</div>
+                            <div class="slds-m-top_small">
+                                <lightning-button label="View" data-id={p.Id} onclick={handleView}></lightning-button>
+                                <lightning-button label="Edit" data-id={p.Id} onclick={handleEdit} class="slds-m-left_x-small"></lightning-button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+
+    <c-property-form record-id={selectedId} is-open={showForm} onclose={handleClose} onsaved={handleSaved}></c-property-form>
+</template>
