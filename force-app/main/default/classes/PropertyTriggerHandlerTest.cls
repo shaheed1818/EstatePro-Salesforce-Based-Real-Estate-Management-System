@@ -64,4 +64,36 @@ private class PropertyTriggerHandlerTest {
         Test.stopTest();
         System.assertEquals(3, [SELECT COUNT() FROM Property__c WHERE Listing_Status__c = 'Sold']);
     }
+        @IsTest
+    static void secondCompletedSaleIsBlocked() {
+        Property__c p = [SELECT Id FROM Property__c LIMIT 1];
+        Contact buyer = [SELECT Id FROM Contact WHERE LastName = 'TestBuyer' LIMIT 1];
+        insert new Property_Transaction__c(
+            Property__c = p.Id, Buyer__c = buyer.Id, Sale_Price__c = 900000,
+            Commission_Rate__c = 2, Transaction_Expenses__c = 0,
+            Transaction_Date__c = Date.today(), Transaction_Status__c = 'Completed');
+        Test.startTest();
+        Database.SaveResult r = Database.insert(new Property_Transaction__c(
+            Property__c = p.Id, Buyer__c = buyer.Id, Sale_Price__c = 950000,
+            Commission_Rate__c = 2, Transaction_Expenses__c = 0,
+            Transaction_Date__c = Date.today(), Transaction_Status__c = 'Completed'), false);
+        Test.stopTest();
+        System.assert(!r.isSuccess(), 'Second completed sale should fail');
+        System.assert(r.getErrors()[0].getMessage().contains('already has a Completed sale'));
+    }
+
+    @IsTest
+    static void pendingTransactionsAreAllowed() {
+        Property__c p = [SELECT Id FROM Property__c LIMIT 1];
+        Contact buyer = [SELECT Id FROM Contact WHERE LastName = 'TestBuyer' LIMIT 1];
+        List<Property_Transaction__c> txns = new List<Property_Transaction__c>();
+        for (Integer i = 0; i < 2; i++) {
+            txns.add(new Property_Transaction__c(
+                Property__c = p.Id, Buyer__c = buyer.Id, Sale_Price__c = 900000,
+                Commission_Rate__c = 2, Transaction_Expenses__c = 0,
+                Transaction_Date__c = Date.today(), Transaction_Status__c = 'Pending'));
+        }
+        insert txns;
+        System.assertEquals(2, [SELECT COUNT() FROM Property_Transaction__c WHERE Property__c = :p.Id]);
+    }
 }

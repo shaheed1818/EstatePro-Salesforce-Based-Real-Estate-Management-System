@@ -48,4 +48,43 @@ public with sharing class PropertyService {
             update toUpdate;
         }
     }
+        // Blocks a second Completed transaction for the same property
+    public static void validateSingleCompletedSale(List<Property_Transaction__c> newTxns,
+                                                   Map<Id, Property_Transaction__c> oldMap) {
+        Set<Id> propertyIds = new Set<Id>();
+        Map<Id, Integer> completedInBatch = new Map<Id, Integer>();
+
+        for (Property_Transaction__c t : newTxns) {
+            Boolean becomingCompleted = t.Transaction_Status__c == 'Completed'
+                && t.Property__c != null
+                && (oldMap == null || oldMap.get(t.Id) == null
+                    || oldMap.get(t.Id).Transaction_Status__c != 'Completed');
+            if (becomingCompleted) {
+                propertyIds.add(t.Property__c);
+                Integer count = completedInBatch.containsKey(t.Property__c)
+                    ? completedInBatch.get(t.Property__c) : 0;
+                completedInBatch.put(t.Property__c, count + 1);
+            }
+        }
+        if (propertyIds.isEmpty()) { return; }
+
+        Set<Id> alreadySold = new Set<Id>();
+        for (Property_Transaction__c existing : [
+            SELECT Property__c FROM Property_Transaction__c
+            WHERE Property__c IN :propertyIds AND Transaction_Status__c = 'Completed'
+        ]) {
+            alreadySold.add(existing.Property__c);
+        }
+
+        for (Property_Transaction__c t : newTxns) {
+            Boolean becomingCompleted = t.Transaction_Status__c == 'Completed'
+                && t.Property__c != null
+                && (oldMap == null || oldMap.get(t.Id) == null
+                    || oldMap.get(t.Id).Transaction_Status__c != 'Completed');
+            if (becomingCompleted
+                && (alreadySold.contains(t.Property__c) || completedInBatch.get(t.Property__c) > 1)) {
+                t.addError('This property already has a Completed sale.');
+            }
+        }
+    }
 }

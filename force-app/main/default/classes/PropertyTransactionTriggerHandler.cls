@@ -1,5 +1,10 @@
 public with sharing class PropertyTransactionTriggerHandler {
 
+    public static void beforeInsertOrUpdate(List<Property_Transaction__c> newTxns,
+                                            Map<Id, Property_Transaction__c> oldMap) {
+        PropertyService.validateSingleCompletedSale(newTxns, oldMap);
+    }
+
     public static void afterInsertOrUpdate(List<Property_Transaction__c> newTxns,
                                            Map<Id, Property_Transaction__c> oldMap) {
         Set<Id> propertyIds = new Set<Id>();
