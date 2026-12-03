@@ -72,41 +72,40 @@ After deploying, assign the EstatePro User permission set to your user and open 
 
 ## Screenshots
 
-Home page
+1.Home page
+[Home page](screenshots/01-home-page.png)
 
-1.[Home page](screenshots/01-home-page.png)
+2.New property form
 
-New property form
+[New property form](screenshots/02-new-property-form.png)
 
-2.[New property form](screenshots/02-new-property-form.png)
+3.Sold rule error
 
-Sold rule error
+[Sold rule error](screenshots/03-sold-rule-error.png)
 
-3.[Sold rule error](screenshots/03-sold-rule-error.png)
+4.Data model
 
-Data model
+[Data model](screenshots/04-data-model.png)
 
-4.[Data model](screenshots/04-data-model.png)
+5.Follow-up task created by the Flow
 
-Follow-up task created by the Flow
+[Enquiry task](screenshots/05-enquiry-task.png)
 
-5.[Enquiry task](screenshots/05-enquiry-task.png)
+6.Flow
 
-Flow
+[Flow](screenshots/06-flow.png)
 
-6.[Flow](screenshots/06-flow.png)
+7.Dashboard
 
-Dashboard
+[Dashboard](screenshots/07-reports-dashboard.png)
 
-7.[Dashboard](screenshots/07-reports-dashboard.png)
+8.Apex tests
 
-Apex tests
+[Apex tests](screenshots/08-apex-tests.png)
 
-8.[Apex tests](screenshots/08-apex-tests.png)
+9.One completed sale per property
 
-One completed sale per property
-
-9.[Duplicate sale error](screenshots/09-duplicate-sale-error.png)
+[Duplicate sale error](screenshots/09-duplicate-sale-error.png)
 
 ## Future Enhancements
 
