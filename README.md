@@ -73,6 +73,7 @@ After deploying, assign the EstatePro User permission set to your user and open 
 ## Screenshots
 
 1.Home page
+
 [Home page](screenshots/01-home-page.png)
 
 2.New property form
