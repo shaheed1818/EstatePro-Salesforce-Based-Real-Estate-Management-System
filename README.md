@@ -1,4 +1,3 @@
-
 # EstatePro - Salesforce Based Real Estate Management System
 
 EstatePro is a Salesforce application that helps a real estate agency manage properties, owners, buyer enquiries, property visits and sales from one place. The application combines Salesforce declarative automation, Apex business logic, Lightning Web Components, security configurations, reports and dashboards to streamline real estate operations.
@@ -20,6 +19,9 @@ EstatePro brings all of this into one Salesforce org with validation rules, auto
 - Configure role hierarchy and permission-based application access.
 - Provide reports and dashboards for monitoring real estate operations.
 - Demonstrate configuration-driven Apex development using Custom Metadata Types.
+- Verify bulk processing capabilities using 200-record Apex test scenarios.
+- Validate application reliability through positive, negative, bulk and regression testing.
+- Maintain high Apex code coverage and verify Governor Limit compliance.
 
 ## Technologies Used
 
@@ -30,6 +32,9 @@ EstatePro brings all of this into one Salesforce org with validation rules, auto
 - Salesforce CLI
 - Apex
 - Apex Triggers
+- Apex Unit Testing
+- Apex Bulk Testing
+- Salesforce Governor Limits
 - SOQL
 - Lightning Web Components (LWC)
 - Record-Triggered Flow
@@ -96,7 +101,7 @@ These calculations represent the agency commission, not the property profit.
 
 ### 6. Business Rule Enforcement
 
-- A property can be marked Sold only if it has a Completed transaction.
+- A property can be updated to Sold only if it has a Completed transaction.
 - Completing a transaction automatically marks the related property as Sold.
 - Only one Completed sale is allowed per property.
 - Property price and sale price must be positive.
@@ -289,6 +294,104 @@ The same Apex code successfully retrieved updated configuration values without c
 
 **Design Note:** This is a standalone demonstration. The metadata settings are not currently connected to the existing enquiry follow-up Flow, commission formulas, triggers or Lightning Web Components. The anonymous Apex example is documented here; no permanent Apex class or script file was added to the repository.
 
+### 14. Apex Bulk Testing
+
+EstatePro includes a dedicated Apex test class to verify that existing business logic can handle bulk record operations without exceeding Salesforce Governor Limits.
+
+Test Class: `PropertyBulkTest`
+
+Batch Size: `200 records`
+
+The bulk testing implementation validates property management, transaction processing, business rule enforcement and trigger execution under bulk data operations.
+
+#### Bulk Testing Features
+
+- Bulk insertion of 200 property records.
+- Bulk updating of 200 property records.
+- Bulk insertion of 200 completed transactions.
+- Automatic status updates for 200 related properties.
+- Prevention of 200 invalid Sold status updates.
+- Prevention of 200 duplicate completed sales.
+- Bulk conversion of 200 Pending transactions to Completed.
+- Verification of SOQL and DML statement Governor Limits.
+- Validation of successful and unsuccessful record operations.
+- Regression testing of existing Apex functionality.
+
+#### Bulk Testing Design
+
+The test class uses the following Apex testing concepts:
+
+- `@IsTest` annotation.
+- `@TestSetup` annotation for reusable test data.
+- Collections including Lists.
+- Helper methods for test data generation.
+- Bulk DML operations.
+- `Test.startTest()` and `Test.stopTest()`.
+- `System.assert()` and `System.assertEquals()`.
+- `Database.insert()` and `Database.update()` with partial success handling.
+- `Database.SaveResult` for individual record result verification.
+- Salesforce `Limits` class for Governor Limit monitoring.
+
+#### Bulk Test Scenarios
+
+| Test ID | Test Method | Records | Expected Result | Status |
+| --- | --- | --- | --- | --- |
+| BT01 | bulkInsertProperties | 200 | All properties inserted successfully | Passed |
+| BT02 | bulkUpdateProperties | 200 | All properties updated to Under Offer | Passed |
+| BT03 | bulkCompletedTransactions | 200 | Transactions completed and related properties marked Sold | Passed |
+| BT04 | bulkInvalidSoldUpdates | 200 | Invalid Sold updates rejected | Passed |
+| BT05 | bulkDuplicateCompletedSales | 200 | Additional completed sales rejected for properties with existing completed sales | Passed |
+| BT06 | bulkPendingToCompleted | 200 | Pending transactions completed and related properties marked Sold | Passed |
+
+#### Governor Limit Verification
+
+The test class monitors the following Salesforce execution metrics:
+
+- SOQL query consumption.
+- DML statement consumption.
+- DML row consumption.
+- Apex CPU time.
+
+Assertions verify that SOQL query and DML statement consumption remain below their respective transaction limits.
+
+All six bulk test methods executed successfully without Governor Limit exceptions.
+
+Exact numerical consumption figures were not captured because debug logs were unavailable during the test executions.
+
+#### Bulk Testing Architecture
+
+```text
+PropertyBulkTest
+       |
+       v
+Test Data Generation
+       |
+       v
+200-Record Bulk Operations
+       |
+       v
+Existing Apex Triggers
+       |
+       v
+Trigger Handler Classes
+       |
+       v
+PropertyService
+       |
+       v
+Business Rule Verification
+       |
+       v
+Assertions and Governor Limit Checks
+       |
+       v
+Test Results
+```
+
+**Design Note:** The bulk testing implementation introduces only a new Apex test class and its associated metadata file. Existing production Apex classes, triggers, Flows and Lightning Web Components were not modified.
+
+All records created during Apex test execution are isolated test data and are rolled back after testing.
+
 ## Data Model
 
 EstatePro uses four custom objects along with standard Salesforce objects.
@@ -383,14 +486,21 @@ The EstatePro Lightning application provides access to the following navigation 
 
 The application separates presentation logic, business logic, data management and declarative automation to improve maintainability.
 
+Apex unit tests and bulk tests independently validate the existing business logic and trigger execution.
+
 ## Code Structure
 
 ### Apex Classes
 
-- `PropertyService` contains the core business rules for property and transaction management.
-- `PropertyController` provides data to Lightning Web Components, including property search, filters, dashboard counts and listing status updates.
-- Trigger handler classes separate trigger execution from business logic.
-- Apex test classes validate application behavior.
+| Apex Class | Responsibility |
+| --- | --- |
+| PropertyService | Contains core business rules for property and transaction management |
+| PropertyController | Provides data and operations to Lightning Web Components |
+| PropertyTriggerHandler | Handles Property trigger execution |
+| PropertyTransactionTriggerHandler | Handles Property Transaction trigger execution |
+| PropertyControllerTest | Tests property search, filtering, dashboard statistics and status updates |
+| PropertyTriggerHandlerTest | Tests property and transaction business rules |
+| PropertyBulkTest | Tests 200-record bulk operations and Governor Limit compliance |
 
 ### Apex Triggers
 
@@ -440,6 +550,13 @@ EstatePro-Salesforce-Based-Real-Estate-Management-System/
 |       |-- default/
 |           |-- applications/
 |           |-- classes/
+|           |   |-- PropertyService.cls
+|           |   |-- PropertyController.cls
+|           |   |-- PropertyTriggerHandler.cls
+|           |   |-- PropertyTransactionTriggerHandler.cls
+|           |   |-- PropertyControllerTest.cls
+|           |   |-- PropertyTriggerHandlerTest.cls
+|           |   |-- PropertyBulkTest.cls
 |           |-- customMetadata/
 |           |-- dashboards/
 |           |-- flexipages/
@@ -460,20 +577,139 @@ EstatePro-Salesforce-Based-Real-Estate-Management-System/
 
 The Salesforce metadata is maintained using Salesforce DX and version-controlled through Git and GitHub.
 
+Associated metadata XML files are maintained alongside the Salesforce source files.
+
 ## Testing
+
+EstatePro uses functional testing, Apex unit testing, negative testing, bulk testing, configuration testing and regression testing to validate application functionality and reliability.
 
 ### Apex Testing
 
-The original application contains 13 Apex tests covering normal, negative and bulk scenarios.
+The application contains three Apex test classes with a total of 17 executable test methods.
+
+| Test Class | Test Methods | Passed | Failed |
+| --- | --- | --- | --- |
+| PropertyControllerTest | 6 | 6 | 0 |
+| PropertyTriggerHandlerTest | 5 | 5 | 0 |
+| PropertyBulkTest | 6 | 6 | 0 |
+| **Total** | **17** | **17** | **0** |
+
+### PropertyControllerTest
+
+The following test methods validate the functionality exposed to Lightning Web Components:
+
+| Test Method | Purpose | Status |
+| --- | --- | --- |
+| dashboardStats | Verify dashboard statistics | Passed |
+| filterByTypeStatusAndPrice | Verify property filtering | Passed |
+| noFiltersReturnsAll | Verify property retrieval without filters | Passed |
+| searchByCity | Verify property search by city | Passed |
+| updateStatusToSoldWithoutTransactionFails | Verify invalid Sold status update is rejected | Passed |
+| updateStatusValid | Verify valid listing status update | Passed |
+
+### PropertyTriggerHandlerTest
+
+The following test methods validate property and transaction business rules:
+
+| Test Method | Purpose | Status |
+| --- | --- | --- |
+| bulkCompletedTransactions | Verify bulk completed transaction processing | Passed |
+| completedTransactionMarksSold | Verify automatic Sold status update | Passed |
+| pendingTransactionsAreAllowed | Verify Pending transactions are allowed | Passed |
+| secondCompletedSaleIsBlocked | Verify duplicate completed sale prevention | Passed |
+| soldWithoutTransactionIsBlocked | Verify invalid Sold status prevention | Passed |
+
+### PropertyBulkTest
+
+The dedicated bulk test class verifies the application using 200-record batch operations.
+
+| Test Method | Batch Size | Status |
+| --- | --- | --- |
+| bulkInsertProperties | 200 | Passed |
+| bulkUpdateProperties | 200 | Passed |
+| bulkCompletedTransactions | 200 | Passed |
+| bulkInvalidSoldUpdates | 200 | Passed |
+| bulkDuplicateCompletedSales | 200 | Passed |
+| bulkPendingToCompleted | 200 | Passed |
+
+All six bulk test methods passed successfully.
+
+### Full Regression Testing
+
+After implementing the new bulk test class, all local Apex tests were executed to ensure that existing application functionality remained unaffected.
+
+Regression testing was performed using Salesforce CLI:
+
+```bash
+sf apex run test --test-level RunLocalTests --target-org estatepro --result-format human --code-coverage --wait 10
+```
+
+#### Latest Regression Test Results
 
 | Testing Metric | Result |
 | --- | --- |
-| Total Apex Tests | 13 |
-| Passed Tests | 13 |
+| Overall Test Outcome | Passed |
+| Apex Test Classes | 3 |
+| Executable Test Methods | 17 |
+| Passed Test Methods | 17 |
 | Failed Tests | 0 |
-| Org-Wide Code Coverage | 92% |
+| Skipped Tests | 0 |
+| CLI Reported Tests Ran | 20 |
+| Test Setup Methods | 3 |
+| Pass Rate | 100% |
+| Fail Rate | 0% |
+| Test Setup Time | 995 ms |
+| Test Execution Time | 11,915 ms |
+| Total Test Time | 12,910 ms |
+| Org-Wide Code Coverage | 94% |
 
-These results represent the previously recorded Apex test execution.
+The Salesforce CLI summary reports 20 tests, while the detailed results list 17 executable test methods and three test setup methods.
+
+Execution times represent the recorded regression test run and may vary between executions.
+
+### Apex Code Coverage
+
+| Apex Component | Code Coverage |
+| --- | --- |
+| PropertyService | 100% |
+| PropertyTriggerHandler | 100% |
+| PropertyTransactionTriggerHandler | 100% |
+| PropertyTrigger | 100% |
+| PropertyTransactionTrigger | 100% |
+| PropertyController | 87% |
+| **Org-Wide Coverage** | **94%** |
+
+The application exceeds the project testing targets of 85% overall Apex code coverage and 75% individual production component coverage.
+
+### Code Coverage Improvement
+
+| Testing Stage | Org-Wide Coverage |
+| --- | --- |
+| Original recorded Apex testing | 92% |
+| After bulk testing implementation | 94% |
+| Improvement | 2 percentage points |
+
+The original application contained 11 executable test methods across two test classes. The previously recorded CLI summary reported 13 tests.
+
+The additional six bulk test methods increased the total executable test methods to 17.
+
+### Governor Limit Testing
+
+The bulk test class uses Salesforce's `Limits` methods to monitor resource consumption during bulk operations.
+
+The following metrics are monitored:
+
+| Governor Limit Metric | Verification |
+| --- | --- |
+| SOQL Queries | Assertion passed |
+| DML Statements | Assertion passed |
+| DML Rows | Monitoring implemented |
+| Apex CPU Time | Monitoring implemented |
+| Governor Limit Exceptions | None encountered |
+
+All bulk test scenarios executed successfully without exceeding transaction Governor Limits.
+
+Exact numerical resource consumption figures are not reported because debug logs were unavailable during the recorded executions.
 
 ### Functional Testing
 
@@ -500,7 +736,9 @@ Anonymous Apex was executed in the original Developer Edition org using Salesfor
 | Dynamic configuration update | 3 | 7.00% | 0 | 0 | Passed |
 | Original configuration restored | 2 | 5.00% | 0 | 0 | Passed |
 
-All three executions compiled and executed successfully using the same Apex code. These anonymous Apex executions are separate from the previously recorded 13 Apex unit tests and 92% coverage result.
+All three executions compiled and executed successfully using the same Apex code.
+
+These anonymous Apex executions are separate from the Apex unit tests and bulk test results.
 
 ### Security and Configuration Verification
 
@@ -514,6 +752,8 @@ The following configurations have also been verified:
 - Screen Flow access for Property Agent users.
 - Custom Metadata Type, fields and default configuration record.
 - Salesforce metadata retrieval and GitHub synchronization.
+- Apex bulk test class deployment.
+- Full Apex regression testing.
 
 ## Setup
 
@@ -563,9 +803,31 @@ Alternatively, assign the EstatePro User permission set manually from Salesforce
 
 ### Step 6: Run Apex Tests
 
+To execute all local Apex tests with code coverage:
+
 ```bash
-sf apex run test --code-coverage --result-format human --wait 10 --target-org estatepro
+sf apex run test --test-level RunLocalTests --target-org estatepro --result-format human --code-coverage --wait 10
 ```
+
+To execute only the dedicated bulk test class:
+
+```bash
+sf apex run test --class-names PropertyBulkTest --target-org estatepro --result-format human --code-coverage --wait 10
+```
+
+To execute the PropertyController test class:
+
+```bash
+sf apex run test --class-names PropertyControllerTest --target-org estatepro --result-format human --code-coverage --wait 10
+```
+
+To execute the trigger handler test class:
+
+```bash
+sf apex run test --class-names PropertyTriggerHandlerTest --target-org estatepro --result-format human --code-coverage --wait 10
+```
+
+The Apex test classes generate their own test data. Existing operational records are not required for these test executions.
 
 ### Step 7: Configure Users and Roles
 
@@ -647,6 +909,8 @@ The application has been implemented and tested in the original Salesforce Devel
 
 ![Apex tests](screenshots/08-apex-tests.png)
 
+The screenshot above represents the original recorded Apex testing results. The latest regression testing results are documented in the Testing section.
+
 ### 9. One Completed Sale Per Property
 
 ![Duplicate sale error](screenshots/09-duplicate-sale-error.png)
@@ -678,6 +942,13 @@ The application has been implemented and tested in the original Salesforce Devel
 | Report and Dashboard Folder Sharing | Configured |
 | Reports and Dashboards | Implemented |
 | Apex Unit Testing | Implemented |
+| Positive Testing | Implemented |
+| Negative Testing | Implemented |
+| Apex Bulk Testing | Implemented and tested with 200 records |
+| Test Data Generation | Implemented |
+| Governor Limit Assertions | Implemented and passed |
+| Regression Testing | Completed |
+| Apex Code Coverage | 94% org-wide |
 | Git and GitHub Version Control | Implemented |
 
 ## Advantages
@@ -692,6 +963,11 @@ The application has been implemented and tested in the original Salesforce Devel
 - Real-time business insights through reports and dashboards.
 - Maintainable architecture using Apex service and handler classes.
 - Configuration-driven Apex retrieval without consuming SOQL query limits.
+- Verified bulk processing capabilities using 200-record operations.
+- Improved application reliability through positive, negative and regression testing.
+- Governor Limit verification for bulk Apex operations.
+- High Apex code coverage of 94%.
+- Isolated test data generation without affecting operational records.
 - Version-controlled Salesforce metadata for future development.
 
 ## Future Enhancements
@@ -701,7 +977,6 @@ The application has been implemented and tested in the original Salesforce Devel
 - Email notifications for new enquiries.
 - Optional future integration of Custom Metadata settings with business automation.
 - Asynchronous Apex for background processing.
-- Additional bulk testing with 200 records (planned).
 - Master-Detail relationship and Roll-Up Summary demonstration (planned).
 - User-context testing using System.runAs.
 - Bulk property data import.
@@ -717,6 +992,10 @@ EstatePro demonstrates how Salesforce can be used to develop a real estate manag
 The application integrates custom objects, validation rules, formula fields, Apex, Lightning Web Components, Salesforce Flows, security configurations, reports and dashboards to support property management, buyer enquiries, visit scheduling and sales transactions.
 
 The project also demonstrates configuration-driven development through Custom Metadata Types and dynamic Apex retrieval, without changing existing business automation.
+
+A dedicated Apex bulk test class verifies the application's ability to process 200-record operations while enforcing business rules and respecting Salesforce Governor Limits.
+
+The application successfully passed all 17 executable Apex test methods with a 100% pass rate and achieved 94% org-wide Apex code coverage. Full regression testing confirmed that the tested existing functionality remained unaffected after introducing the bulk testing implementation.
 
 The project provides a foundation for further enhancements while maintaining a modular and maintainable Salesforce architecture.
 
