@@ -19,6 +19,7 @@ EstatePro brings all of this into one Salesforce org with validation rules, auto
 - Track changes to important property fields.
 - Configure role hierarchy and permission-based application access.
 - Provide reports and dashboards for monitoring real estate operations.
+- Demonstrate configuration-driven Apex development using Custom Metadata Types.
 
 ## Technologies Used
 
@@ -36,6 +37,7 @@ EstatePro brings all of this into one Salesforce org with validation rules, auto
 - Lightning App Builder
 - Validation Rules
 - Formula Fields
+- Custom Metadata Types
 - Field History Tracking
 - Role Hierarchy
 - Permission Sets
@@ -251,6 +253,42 @@ Folder sharing is configured to provide Viewer access to:
 
 Folder access is configured separately from underlying object and record permissions.
 
+### 13. Custom Metadata Types
+
+EstatePro includes a public Custom Metadata Type (`EstatePro_Setting__mdt`) to demonstrate configuration-driven Apex development without modifying existing business automation.
+
+The `Default_Settings` record stores the following configuration values:
+
+| Configuration Field | API Name | Data Type | Default Value |
+| --- | --- | --- | --- |
+| Enquiry Follow-Up Days | Enquiry_Follow_Up_Days__c | Number (2,0) | 2 days |
+| Default Commission Rate | Default_Commission_Rate__c | Percent (5,2) | 5% |
+
+Both fields are required and subscriber-controlled. The metadata record is unprotected.
+
+#### Apex Configuration Retrieval
+
+The following anonymous Apex example retrieves the configuration using the `getInstance()` method:
+
+```apex
+EstatePro_Setting__mdt settings =
+    EstatePro_Setting__mdt.getInstance('Default_Settings');
+
+if (settings != null) {
+    System.debug('EstatePro Configuration Loaded Successfully');
+    System.debug('Enquiry Follow-Up Days: ' +
+        settings.Enquiry_Follow_Up_Days__c);
+    System.debug('Default Commission Rate: ' +
+        settings.Default_Commission_Rate__c + '%');
+} else {
+    System.debug('EstatePro configuration not found.');
+}
+```
+
+The same Apex code successfully retrieved updated configuration values without code changes or deployment. Retrieval consumed zero SOQL queries and zero DML statements. Original values were restored after testing.
+
+**Design Note:** This is a standalone demonstration. The metadata settings are not currently connected to the existing enquiry follow-up Flow, commission formulas, triggers or Lightning Web Components. The anonymous Apex example is documented here; no permanent Apex class or script file was added to the repository.
+
 ## Data Model
 
 EstatePro uses four custom objects along with standard Salesforce objects.
@@ -267,6 +305,8 @@ Owners and buyers are stored as standard Contacts, and agents are stored as stan
 Standard Accounts can be used to associate buyer Contacts with an organization and support Contact visibility based on Salesforce sharing settings.
 
 All custom object relationships are Lookup relationships rather than Master-Detail relationships. Therefore, the related records do not use the automatic cascade deletion behavior of Master-Detail relationships.
+
+The configuration-only `EstatePro_Setting__mdt` Custom Metadata Type is separate from the four operational custom objects.
 
 ## Security and Access Management
 
@@ -372,6 +412,11 @@ The triggers are kept short and delegate processing to handler classes and the s
 | Property_Enquiry_Follow_Up | Record-Triggered Flow | Automatically creates enquiry follow-up tasks |
 | Schedule_Property_Visit | Screen Flow | Provides guided property visit scheduling |
 
+### Custom Metadata
+
+- `EstatePro_Setting__mdt` - Configuration type with two required fields.
+- `EstatePro_Setting.Default_Settings` - Default configuration record.
+
 ### Lightning App Pages
 
 - EstatePro Home Page
@@ -395,6 +440,7 @@ EstatePro-Salesforce-Based-Real-Estate-Management-System/
 |       |-- default/
 |           |-- applications/
 |           |-- classes/
+|           |-- customMetadata/
 |           |-- dashboards/
 |           |-- flexipages/
 |           |-- flows/
@@ -444,6 +490,18 @@ These results represent the previously recorded Apex test execution.
 | Access Screen Flow as a Property Agent | Flow displayed successfully | Passed |
 | Schedule a visit as a Property Agent | Property Visit created with Scheduled status | Passed |
 
+### Custom Metadata Testing
+
+Anonymous Apex was executed in the original Developer Edition org using Salesforce CLI.
+
+| Test Scenario | Follow-Up Days | Commission Rate | SOQL Queries | DML Statements | Status |
+| --- | --- | --- | --- | --- | --- |
+| Initial configuration retrieval | 2 | 5.00% | 0 | 0 | Passed |
+| Dynamic configuration update | 3 | 7.00% | 0 | 0 | Passed |
+| Original configuration restored | 2 | 5.00% | 0 | 0 | Passed |
+
+All three executions compiled and executed successfully using the same Apex code. These anonymous Apex executions are separate from the previously recorded 13 Apex unit tests and 92% coverage result.
+
 ### Security and Configuration Verification
 
 The following configurations have also been verified:
@@ -454,6 +512,7 @@ The following configurations have also been verified:
 - EstatePro User permission set assignments.
 - Report and dashboard folder sharing.
 - Screen Flow access for Property Agent users.
+- Custom Metadata Type, fields and default configuration record.
 - Salesforce metadata retrieval and GitHub synchronization.
 
 ## Setup
@@ -537,7 +596,13 @@ Associate buyer Contacts with Accounts where appropriate to support Contact visi
 
 Assign agents to properties to test automated enquiry follow-up tasks.
 
-### Step 9: Open EstatePro
+### Step 9: Verify Custom Metadata Configuration
+
+In Salesforce Setup, navigate to Custom Metadata Types, locate EstatePro Setting, and select Manage Records. Verify that Default Settings contains 2 follow-up days and a 5% commission rate.
+
+The anonymous Apex example in the Custom Metadata Types feature section can be executed to verify retrieval. These settings do not control the existing live automation.
+
+### Step 10: Open EstatePro
 
 1. Open Salesforce Lightning Experience.
 2. Navigate to the App Launcher.
@@ -593,6 +658,7 @@ The application has been implemented and tested in the original Salesforce Devel
 | Custom Objects and Fields | Implemented |
 | Lookup Relationships | Implemented |
 | Formula Fields | Implemented |
+| Custom Metadata Types | Implemented and tested (standalone demonstration) |
 | Validation Rules | Implemented |
 | Apex Classes | Implemented |
 | Apex Triggers | Implemented |
@@ -625,6 +691,7 @@ The application has been implemented and tested in the original Salesforce Devel
 - Configurable application access using Salesforce security features.
 - Real-time business insights through reports and dashboards.
 - Maintainable architecture using Apex service and handler classes.
+- Configuration-driven Apex retrieval without consuming SOQL query limits.
 - Version-controlled Salesforce metadata for future development.
 
 ## Future Enhancements
@@ -632,9 +699,11 @@ The application has been implemented and tested in the original Salesforce Devel
 - Dedicated enquiry management Lightning Web Component.
 - Scheduled-Triggered Flow for automated upcoming property visit reminders.
 - Email notifications for new enquiries.
-- Custom Metadata Types for configurable business rules.
+- Optional future integration of Custom Metadata settings with business automation.
 - Asynchronous Apex for background processing.
-- Additional bulk testing and user-context testing using System.runAs.
+- Additional bulk testing with 200 records (planned).
+- Master-Detail relationship and Roll-Up Summary demonstration (planned).
+- User-context testing using System.runAs.
 - Bulk property data import.
 - Duplicate record detection and management.
 - Enhanced transaction expense management.
@@ -646,6 +715,8 @@ The application has been implemented and tested in the original Salesforce Devel
 EstatePro demonstrates how Salesforce can be used to develop a real estate management application by combining declarative configuration and programmatic development.
 
 The application integrates custom objects, validation rules, formula fields, Apex, Lightning Web Components, Salesforce Flows, security configurations, reports and dashboards to support property management, buyer enquiries, visit scheduling and sales transactions.
+
+The project also demonstrates configuration-driven development through Custom Metadata Types and dynamic Apex retrieval, without changing existing business automation.
 
 The project provides a foundation for further enhancements while maintaining a modular and maintainable Salesforce architecture.
 
