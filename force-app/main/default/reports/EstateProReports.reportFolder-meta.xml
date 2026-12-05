@@ -5,5 +5,15 @@
         <sharedTo>23p61a05e7.dbf533bdedfc@agentforce.com</sharedTo>
         <sharedToType>User</sharedToType>
     </folderShares>
+    <folderShares>
+        <accessLevel>View</accessLevel>
+        <sharedTo>Property_Agent</sharedTo>
+        <sharedToType>Role</sharedToType>
+    </folderShares>
+    <folderShares>
+        <accessLevel>View</accessLevel>
+        <sharedTo>Real_Estate_Manager</sharedTo>
+        <sharedToType>Role</sharedToType>
+    </folderShares>
     <name>EstatePro Reports</name>
 </ReportFolder>
