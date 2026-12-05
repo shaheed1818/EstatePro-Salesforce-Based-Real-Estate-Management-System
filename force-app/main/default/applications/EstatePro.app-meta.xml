@@ -29,6 +29,7 @@
     <tabs>Property_Transaction__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Property_Expense__c</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>EstatePro_UtilityBar</utilityBar>
 </CustomApplication>

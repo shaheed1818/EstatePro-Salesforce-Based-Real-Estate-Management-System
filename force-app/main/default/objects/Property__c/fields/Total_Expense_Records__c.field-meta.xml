@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Expense_Records__c</fullName>
+    <inlineHelpText>Displays the total number of expense records associated with this property.</inlineHelpText>
+    <label>Total Expense Records</label>
+    <summaryForeignKey>Property_Expense__c.Property__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>
